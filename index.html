@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>O3P MOVIES</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <style>
+    /* Custom scrollbar for better aesthetics */
+    .modal-content::-webkit-scrollbar {
+      width: 8px;
+    }
+    .modal-content::-webkit-scrollbar-thumb {
+      background-color: #4a5568;
+      border-radius: 4px;
+    }
+    .modal-content::-webkit-scrollbar-track {
+      background-color: #2d3748;
+    }
+    .screenshot-image {
+        width: 100%;
+        height: auto;
+        max-width: 700px; /* Max width for larger screens */
+        max-height: 973px; /* Max height */
+        object-fit: contain; /* Ensures the whole image is visible */
+        margin: auto; /* Center the image */
+    }
+  </style>
+</head>
+<body class="bg-gray-900 text-white font-sans">
+
+  <!-- Header -->
+  <header class="bg-gray-800 shadow-lg sticky top-0 z-40">
+    <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+      <h1 class="text-3xl font-bold text-white tracking-wider">O3P MOVIES</h1>
+      <nav id="sectionNav" class="hidden md:flex items-center space-x-6">
+        <!-- Sections will be loaded here -->
+      </nav>
+      <div class="md:hidden">
+        <button id="menu-button" class="text-white focus:outline-none">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+        </button>
+      </div>
+    </div>
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="md:hidden hidden px-6 pb-4 space-y-2">
+        <!-- Mobile navigation links will be inserted here -->
+    </div>
+    <!-- Adstera Ad Banner - Header -->
+    <div class="bg-gray-700 text-center py-2">
+        <div class="container mx-auto">
+           <script type="text/javascript">
+	atOptions = {
+		'key' : '4cfae8017c98ea436ac3c05ea13a6e26',
+		'format' : 'iframe',
+		'height' : 90,
+		'width' : 728,
+		'params' : {}
+	};
+</script>
+<script type="text/javascript" src="//www.highperformanceformat.com/4cfae8017c98ea436ac3c05ea13a6e26/invoke.js"></script>
+        </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container mx-auto px-6 py-8">
+    <h2 class="text-4xl font-bold mb-8 border-b-4 border-blue-500 pb-2 inline-block">All Movies</h2>
+    <div id="movieGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6">
+      <!-- Movie posters will be loaded here -->
+    </div>
+  </main>
+  
+  <!-- Footer with Adstera Ad -->
+  <footer class="bg-gray-800 shadow-lg mt-8">
+    <div class="container mx-auto px-6 py-4">
+        <!-- Adstera Ad Banner - Footer -->
+        <div class="bg-gray-700 text-center py-2 mb-4">
+            <script type="text/javascript">
+	atOptions = {
+		'key' : '4cfae8017c98ea436ac3c05ea13a6e26',
+		'format' : 'iframe',
+		'height' : 90,
+		'width' : 728,
+		'params' : {}
+	};
+</script>
+<script type="text/javascript" src="//www.highperformanceformat.com/4cfae8017c98ea436ac3c05ea13a6e26/invoke.js"></script>
+        </div>
+        <div class="text-center text-gray-500">
+            <p>&copy; 2025 O3P MOVIES. All Rights Reserved.</p>
+        </div>
+    </div>
+  </footer>
+
+  <!-- Movie Detail Modal -->
+  <div id="movieModal" class="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center p-4 hidden z-50">
+    <div class="bg-gray-800 rounded-lg shadow-2xl w-full max-w-5xl max-h-full overflow-y-auto modal-content relative">
+      <!-- Modal content will be populated by JavaScript -->
+    </div>
+  </div>
+
+  <!-- Firebase -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAwgu_5MKTFE8isHWXE1f3b4e9zSw5jQXs",
+      authDomain: "movies-727cb.firebaseapp.com",
+      databaseURL: "https://movies-727cb-default-rtdb.firebaseio.com",
+      projectId: "movies-727cb",
+      storageBucket: "movies-727cb.firebasestorage.app",
+      messagingSenderId: "533662636098",
+      appId: "1:533662636098:web:54f87f4b9bf89bea0575db"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const sectionNav = document.getElementById("sectionNav");
+    const mobileMenu = document.getElementById("mobile-menu");
+    const movieGrid = document.getElementById("movieGrid");
+    const movieModal = document.getElementById("movieModal");
+    const menuButton = document.getElementById("menu-button");
+
+    // Toggle mobile menu
+    menuButton.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+    });
+
+    // Function to load sections into the navigation
+    function loadSections() {
+      const sectionsRef = ref(db, "sections");
+      onValue(sectionsRef, snapshot => {
+        let navLinks = `<a href="#" class="text-gray-300 hover:text-blue-400 transition-colors duration-300" data-section="all">All</a>`;
+        if (snapshot.exists()) {
+          snapshot.forEach(child => {
+            const sectionName = child.key;
+            navLinks += `<a href="#" class="text-gray-300 hover:text-blue-400 transition-colors duration-300" data-section="${sectionName}">${sectionName}</a>`;
+          });
+        }
+        sectionNav.innerHTML = navLinks;
+        mobileMenu.innerHTML = navLinks.replace(/class="/g, 'class="block py-2 '); // Adapt for mobile view
+      });
+    }
+    
+    // Function to display movies on the grid
+    function displayMovies(movies) {
+        movieGrid.innerHTML = '';
+        if (!movies) {
+            movieGrid.innerHTML = `<p class="text-gray-400 col-span-full text-center text-xl">No movies found.</p>`;
+            return;
+        }
+        for (const key in movies) {
+            const movie = movies[key];
+            const movieCard = document.createElement('div');
+            movieCard.className = 'bg-gray-800 rounded-lg overflow-hidden shadow-lg cursor-pointer transform hover:scale-105 transition-transform duration-300 group';
+            movieCard.dataset.movieId = key;
+            movieCard.innerHTML = `
+                <div class="aspect-w-2 aspect-h-3">
+                    <img src="${movie.poster}" alt="${movie.title}" class="w-full h-full object-cover">
+                </div>
+                <div class="p-4">
+                    <h3 class="font-bold text-lg truncate">${movie.title}</h3>
+                    <p class="text-sm text-gray-400">${movie.genre}</p>
+                </div>
+            `;
+            movieCard.addEventListener('click', () => showMovieDetails(key));
+            movieGrid.appendChild(movieCard);
+        }
+    }
+
+    // Function to load all movies and handle filtering
+    function loadMovies() {
+      const moviesRef = ref(db, "movies");
+      onValue(moviesRef, snapshot => {
+        const movies = snapshot.val();
+        displayMovies(movies);
+
+        const handleFilter = (e) => {
+            if (e.target.tagName === 'A') {
+                e.preventDefault();
+                const section = e.target.getAttribute('data-section');
+                if (section === 'all') {
+                    displayMovies(movies);
+                } else {
+                    const filteredMovies = {};
+                    for (const key in movies) {
+                        if (movies[key].section === section) {
+                            filteredMovies[key] = movies[key];
+                        }
+                    }
+                    displayMovies(filteredMovies);
+                }
+                mobileMenu.classList.add('hidden'); // Hide mobile menu on selection
+            }
+        };
+
+        sectionNav.addEventListener('click', handleFilter);
+        mobileMenu.addEventListener('click', handleFilter);
+      });
+    }
+
+    // Function to show movie details in a modal
+    function showMovieDetails(movieId) {
+        const movieRef = ref(db, 'movies/' + movieId);
+        onValue(movieRef, (snapshot) => {
+            const movie = snapshot.val();
+            if (!movie) return;
+
+            // Generate screenshots HTML
+            let screenshotsHTML = '';
+            if (movie.screenshots && movie.screenshots.length > 0) {
+                movie.screenshots.forEach(url => {
+                    screenshotsHTML += `<div class="flex justify-center"><img src="${url}" class="screenshot-image rounded-lg shadow-md"></div>`;
+                });
+            }
+
+            // Generate download links HTML
+            let linksHTML = '';
+            if (movie.links) {
+                for (const quality in movie.links) {
+                    if(movie.links[quality]){
+                        linksHTML += `<a href="${movie.links[quality]}" target="_blank" class="block bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded text-center transition-colors duration-300">${quality} Download</a>`;
+                    }
+                }
+            }
+            
+            movieModal.innerHTML = `
+                <button id="closeModal" class="absolute top-4 right-4 text-gray-400 hover:text-white text-4xl z-10">&times;</button>
+                <div class="p-6 md:p-8">
+                    <div class="grid md:grid-cols-3 gap-8">
+                        <div class="md:col-span-1">
+                            <img src="${movie.poster}" alt="${movie.title}" class="rounded-lg shadow-lg w-full">
+                        </div>
+                        <div class="md:col-span-2">
+                            <h2 class="text-4xl font-bold mb-3">${movie.title}</h2>
+                            <div class="flex flex-wrap gap-x-4 text-gray-400 mb-4">
+                                <p><strong>Genre:</strong> ${movie.genre}</p>
+                            </div>
+                            <p class="mb-4"><strong>Cast:</strong> ${movie.cast}</p>
+                            <h3 class="text-2xl font-semibold border-b-2 border-gray-700 pb-2 mb-3">Story</h3>
+                            <p class="text-gray-300 mb-6">${movie.story}</p>
+                            <h3 class="text-2xl font-semibold border-b-2 border-gray-700 pb-2 mb-3">Download Links</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-2">
+                                ${linksHTML || '<p class="text-gray-500 col-span-full">No download links available.</p>'}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-8">
+                        <h3 class="text-2xl font-semibold border-b-2 border-gray-700 pb-2 mb-4">Screenshots</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            ${screenshotsHTML || '<p class="text-gray-500 col-span-full">No screenshots available.</p>'}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            movieModal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden'; // Prevent background scrolling
+
+            document.getElementById('closeModal').addEventListener('click', closeModal);
+        });
+    }
+
+    // Function to close the modal
+    function closeModal() {
+        movieModal.classList.add('hidden');
+        document.body.style.overflow = 'auto';
+    }
+
+    // Close modal if user clicks outside of the content
+    movieModal.addEventListener('click', (e) => {
+        if (e.target === movieModal) {
+            closeModal();
+        }
+    });
+    
+    // Close modal on 'Escape' key press
+    document.addEventListener('keydown', (e) => {
+        if (e.key === "Escape" && !movieModal.classList.contains('hidden')) {
+            closeModal();
+        }
+    });
+
+    // Initial load
+    loadSections();
+    loadMovies();
+
+  </script>
+</body>
+</html>
